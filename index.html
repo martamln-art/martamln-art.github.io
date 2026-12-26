@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Living room</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Living room">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}</style>
+</head><body><script>
+// Shows screens/<screen>.html, as named in now.json. Raise "v" to reload a screen after editing it.
+var shown='',frame=null;
+function check(){
+  fetch('now.json?t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(n){
+    var key=n.screen+'|'+n.v;
+    if(key===shown||!/^[a-z0-9-]+$/.test(n.screen))return;
+    shown=key;
+    var f=document.createElement('iframe'),old=frame;
+    f.style.visibility='hidden';f.src='screens/'+n.screen+'.html?v='+encodeURIComponent(n.v);
+    var show=function(){f.style.visibility='visible';if(old){old.remove();old=null}};
+    f.onload=show;setTimeout(show,5000); // never wait on a slow image
+    document.body.appendChild(f);frame=f;
+  }).catch(function(){}); // unreachable: keep what is on screen
+}
+check();setInterval(check,20000);
+</script></body></html>

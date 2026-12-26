@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Top 2000 now playing</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Plain CSS and script on purpose: this has to run on an old iPad. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#16090b;color:#fff;font-family:Barlow,"Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none}
+#bg{position:absolute;top:50%;left:50%;width:80px;height:80px;margin:-40px;transform:scale(24);filter:blur(7px);object-fit:cover}
+#shade{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(14,6,8,.68)}
+#app{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;padding:3.2vmin 4.5vmin}
+header{display:flex;justify-content:space-between;align-items:baseline;font-size:2.7vmin;font-weight:600}
+#clock{font-size:3.6vmin}
+main{flex:1;display:flex;align-items:center;min-height:0}
+.art{position:relative;overflow:hidden;background:#c8102e;border-radius:1.2vmin;flex:none}
+.art span{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:700 5vmin "Barlow Condensed",sans-serif}
+.art img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+#cover{width:54vmin;height:54vmin;box-shadow:0 2vmin 6vmin rgba(0,0,0,.5)}
+#cover span{font-size:18vmin}
+#info{flex:1;min-width:0;padding-left:5vmin}
+#state{font-size:2.8vmin;font-weight:600;display:inline-block;background:#e4002b;border-radius:9vmin;padding:.5vmin 2vmin}
+#pos{font:700 25vmin/.9 "Barlow Condensed","Arial Narrow",sans-serif;margin:1.5vmin 0 1vmin -.6vmin}
+#title{font-size:6.4vmin;line-height:1.08;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#title.long{font-size:4.6vmin}
+#artist{font-size:4vmin;margin-top:1vmin;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#move{font-size:2.6vmin;margin-top:1.6vmin;opacity:.75}
+#bar{height:.7vmin;border-radius:1vmin;background:rgba(255,255,255,.22);margin-top:2.6vmin;overflow:hidden}
+#bar i{display:block;height:100%;width:100%;background:#fff;transform-origin:0 0;transform:scaleX(0)}
+footer{display:flex;margin:0 -1.2vmin}
+.side{flex:1;min-width:0;display:flex;align-items:center;background:rgba(0,0,0,.34);border-radius:1.6vmin;padding:1.6vmin;margin:0 1.2vmin}
+.side .art{width:15vmin;height:15vmin;border-radius:.8vmin}
+.side div.t{min-width:0;flex:1;padding-left:2.4vmin}
+.side p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:2.5vmin;opacity:.8}
+.side p.n{font-size:3.1vmin;font-weight:600;opacity:1}
+.side b{font:700 7.5vmin/1 "Barlow Condensed","Arial Narrow",sans-serif;padding:0 1vmin 0 2vmin}
+@media(orientation:portrait){
+ main{flex-direction:column;justify-content:center;align-items:flex-start}
+ #cover{width:50vmin;height:50vmin}#info{flex:none;width:100%;padding:2.5vmin 0 0}
+ #pos{font-size:20vmin;margin:1vmin 0 .6vmin -.4vmin}#bar{margin-top:1.8vmin}
+ .side .art{width:11vmin;height:11vmin}
+}
+</style></head><body>
+<img id="bg" alt=""><div id="shade"></div>
+<div id="app">
+<header><span>NPO Radio 2 Top 2000</span><span id="clock"></span></header>
+<main><div class="art" id="cover"></div><div id="info"><div id="state">Now playing</div><div id="pos"></div><div id="title"></div><div id="artist"></div><div id="move"></div><div id="bar"><i id="fill"></i></div></div></main>
+<footer><div class="side" id="last"></div><div class="side" id="next"></div></footer>
+</div>
+<script src="top2000-list.js"></script>
+<script>
+var API='https://www.nporadio2.nl/api/tracks',$=function(i){return document.getElementById(i)};
+var cur=null,drawn='',lastOk=0;
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function song(n){var r=LIST[n-1];return r&&{n:n,title:r[0],artist:r[1],cover:r[2],prev:r[3],at:r[4]*1000}}
+function art(box,s){box.innerHTML='';box.appendChild(el('span','',s.n));if(s.cover){var i=new Image();i.onerror=function(){i.remove()};i.src=s.cover;box.appendChild(i)}}
+// The feed gives Dutch local time without an offset; December is always +01:00.
+function time(t){var m=/(\d+)-(\d+)-(\d+)T(\d+):(\d+):(\d+)/.exec(t||'');return m?Date.UTC(m[1],m[2]-1,m[3],m[4]-1,m[5],m[6]):0}
+function side(id,label,s,none){
+  var b=$(id);b.innerHTML='';var a=el('div','art'),t=el('div','t');
+  if(s){art(a,s);b.appendChild(a)}
+  t.appendChild(el('p','',label));t.appendChild(el('p','n',s?s.title:none));if(s)t.appendChild(el('p','',s.artist));
+  b.appendChild(t);if(s)b.appendChild(el('b','',s.n));
+}
+function draw(){
+  if(!cur)return;
+  var s=song(cur.n);if(!s||drawn===String(cur.n))return;drawn=String(cur.n);
+  art($('cover'),s);$('bg').style.display=s.cover?'':'none';if(s.cover)$('bg').src=s.cover;
+  $('pos').textContent=s.n;$('title').textContent=s.title;$('title').className=s.title.length>34?'long':'';$('artist').textContent=s.artist;
+  var d=s.prev-s.n;
+  $('move').textContent=!s.prev?'Not in last year\u2019s list':d>0?'Up '+d+' from '+s.prev+' last year':d<0?'Down '+(-d)+' from '+s.prev+' last year':'Same position as last year';
+  side('last','Last',song(s.n+1),'This is where the list starts');
+  side('next','Next',song(s.n-1),'That was the number one');
+}
+function planned(){var t=Date.now(),n=0;for(var i=LIST.length;i>=1;i--){if(LIST[i-1][4]*1000<=t)n=i;else break}
+  if(!n)n=2000;var s=song(n),x=song(n-1);return{n:n,from:s.at,to:Math.min(x?x.at:s.at+355000,s.at+360000),guess:true}}
+function poll(){
+  fetch(API,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    for(var i=0;i<j.data.length;i++){var t=j.data[i],m=/^#(\d+)\s*:/.exec(t.title);
+      if(m&&LIST[m[1]-1]){cur={n:+m[1],from:time(t.startdatetime),to:time(t.enddatetime)};lastOk=Date.now();draw();tick();return}}
+    throw 0;
+  }).catch(function(){if(Date.now()-lastOk>180000){cur=planned();draw();tick()}});
+}
+function tick(){
+  var d=new Date();$('clock').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  if(!cur)return;
+  var p=cur.to>cur.from?(d-cur.from)/(cur.to-cur.from):0;
+  $('fill').style.transform='scaleX('+Math.max(0,Math.min(1,p))+')';
+  $('state').textContent=cur.guess?'Around now, by schedule':d-cur.to>15000?'Just played':'Now playing';
+}
+poll();setInterval(poll,10000);tick();setInterval(tick,1000);
+</script></body></html>
