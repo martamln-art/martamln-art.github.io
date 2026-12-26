@@ -5,41 +5,43 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 /* Plain CSS and script on purpose: this has to run on an old iPad.
-   Made to be read from 10 m: few things, each as large as its box allows (see fit). */
+   Read from across a room: the number and the title lead, all else is quiet.
+   Few text sizes, set in fitAll(); wide margins; no boxes. */
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#16090b;color:#fff;font-family:Barlow,"Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none}
 #bg{position:absolute;top:50%;left:50%;width:80px;height:80px;margin:-40px;transform:scale(24);filter:blur(7px);object-fit:cover}
-#shade{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(14,6,8,.74)}
-#app{--p:3vmin;position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;padding:calc(var(--p) + var(--t,0px)) calc(var(--p) + var(--r,0px)) calc(var(--p) + var(--b,0px)) calc(var(--p) + var(--l,0px))}
-#top{display:flex;height:34vmin;flex:none}
-.art{position:relative;overflow:hidden;background:#c8102e;border-radius:1.2vmin;flex:none}
-.art span{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:700 5vmin "Barlow Condensed",sans-serif}
+#shade{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(14,6,8,.76)}
+#app{--p:5.5vmin;position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;padding:calc(var(--p) + var(--t,0px)) calc(var(--p) + var(--r,0px)) calc(var(--p) + var(--b,0px)) calc(var(--p) + var(--l,0px))}
+#top{display:flex;height:30vmin;flex:none}
+.art{position:relative;overflow:hidden;background:#c8102e;border-radius:1vmin;flex:none}
+.art span{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:700 4vmin "Barlow Condensed",sans-serif}
 .art img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
-#cover{width:34vmin;height:34vmin}#cover span{font-size:16vmin}
-#state{position:absolute;left:0;bottom:0;width:100%;text-align:center;font-size:5vmin;font-weight:600;line-height:1.1;background:#d00027;padding:1vmin;z-index:1}
+#cover{width:30vmin;height:30vmin}#cover span{font-size:14vmin}
+#state{position:absolute;left:0;bottom:0;width:100%;text-align:center;font-size:3.6vmin;font-weight:500;line-height:1.2;background:rgba(14,6,8,.82);padding:1vmin;z-index:1}
 .fit{overflow:hidden;display:flex;align-items:center;min-width:0;min-height:0}
 .fit span{display:block;max-width:100%}
-#rank{flex:1;min-width:0;margin-left:4vmin;display:flex;flex-direction:column}
-#move{flex:none;height:9vmin;font-weight:600;line-height:1}#move.up{color:#7fe3a1}#move.down{color:#ff9d94}#move.new{color:#ffd95e}
+#rank{flex:1;min-width:0;margin-left:5vmin;display:flex;flex-direction:column}
 #pos{flex:1;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:.8}
-#title{flex:1;margin-top:1.5vmin;font-weight:600;line-height:1.04}
-#artist{flex:none;height:9.5vmin;line-height:1.15}
-#bar{flex:none;height:1vmin;border-radius:1vmin;background:rgba(255,255,255,.25);margin:1.2vmin 0 2vmin;overflow:hidden}
-#bar i{display:block;height:100%;width:100%;background:#fff;transform-origin:0 0;transform:scaleX(0)}
-.side{flex:none;height:14vmin;display:flex;background:rgba(0,0,0,.4);border-radius:1.4vmin;padding:1vmin;margin-top:1.2vmin;overflow:hidden}
+#move{flex:none;height:7vmin;font-weight:500;line-height:1.1}#move.up{color:#9fdcb4}#move.down{color:#f0b0a9}#move.new{color:#f1dc9a}
+#title{flex:1;margin-top:3vmin;font-weight:600;line-height:1.08;align-items:flex-end}
+#artist{flex:none;height:8vmin;line-height:1.2;opacity:.85}
+#bar{flex:none;height:.6vmin;border-radius:1vmin;background:rgba(255,255,255,.2);margin:2.4vmin 0 1.6vmin;overflow:hidden}
+#bar i{display:block;height:100%;width:100%;background:rgba(255,255,255,.85);transform-origin:0 0;transform:scaleX(0)}
+.side{flex:none;height:10.5vmin;display:flex;align-items:center;margin-top:1.8vmin}
 /* Player symbols for the previous and the next song */
-.tab{flex:none;width:12vmin;margin:-1vmin 2vmin -1vmin -1vmin;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16)}
-#next .tab{background:#d00027}.tab svg{width:8vmin;height:8vmin;fill:#fff}
-.side .art{width:12vmin;height:12vmin;border-radius:.8vmin;margin-right:2vmin}
-.side .t{flex:1;min-width:0;display:flex;flex-direction:column}
-.side .n{flex:1;font-weight:600;line-height:1.04}
-.side .a{flex:none;height:5vmin;line-height:1.1}
+.tab{flex:none;width:5vmin;height:5vmin;margin-right:3vmin}.tab svg{display:block;width:100%;height:100%;fill:#fff}
+.side .art{width:10.5vmin;height:10.5vmin;border-radius:.7vmin;margin-right:3vmin}
+.side .t{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:center}
+.side .n{flex:none;height:5.8vmin;font-weight:600;line-height:1.15}
+.side .a{flex:none;height:4.4vmin;line-height:1.15;opacity:.8}
+#last{opacity:.72}
 @media(orientation:portrait){
- #top{height:37vw}#cover{width:37vw;height:37vw}#artist{height:10vw}
- #move{height:10vw}.side{height:17vw}.side .art{width:15vw;height:15vw}.side .a{height:5.6vw}
+ #app{--p:6vw}#top{height:36vw}#cover{width:36vw;height:36vw}#rank{margin-left:4vw}#artist{height:8.4vw}
+ .side{height:14.4vw;margin-top:2vw}.side .art{width:13vw;height:13vw}.side .n{height:9.4vw;align-items:flex-end}.side .a{height:5vw}
 }
-@media(orientation:portrait) and (max-aspect-ratio:7/10){
- .side{height:23vw;padding:1.4vw}.side .art{width:20.2vw;height:20.2vw}.side .a{height:7vw}#artist{height:12vw}
+@media(orientation:portrait) and (max-width:600px){
+ #move{height:8vw}#title{flex:none;margin-top:7vw;height:27vw}#artist{height:9vw}#bar{margin:4vw 0 auto}
+ .side{height:16vw;margin-top:3.4vw}.side .art{width:15vw;height:15vw}.side .n{height:9.8vw}.side .a{height:6vw}
 }
 </style></head><body>
 <img id="bg" alt=""><div id="shade"></div>
@@ -57,20 +59,33 @@ function song(n){var r=LIST[n-1];return r&&{n:n,title:r[0].replace(/\s*\(Albumve
 function art(box,s){box.innerHTML='';box.appendChild(el('span','',s.n));if(s.cover){var i=new Image();i.onerror=function(){i.remove()};i.src=s.cover;box.appendChild(i)}}
 // The feed gives Dutch local time without an offset; December is always +01:00.
 function time(t){var m=/(\d+)-(\d+)-(\d+)T(\d+):(\d+):(\d+)/.exec(t||'');return m?Date.UTC(m[1],m[2]-1,m[3],m[4]-1,m[5],m[6]):0}
-// Sets the largest text size, up to max (in vmin), at which the whole text fits its box. Nothing is cut off.
-function fit(b,max,oneLine){
-  var e=b.firstChild,W=b.clientWidth,H=b.clientHeight,lo=4,hi=max*Math.min(innerWidth,innerHeight)/100,m,i;
-  if(!e||!W||!H)return;
+// Sets the first size in sizes (in vmin) at which the whole text fits its box, else a smaller one. Nothing is cut off.
+// Returns the size in px.
+function fit(b,sizes,oneLine){
+  var e=b.firstChild,W=b.clientWidth,H=b.clientHeight,u=Math.min(innerWidth,innerHeight)/100,f,i;
+  if(!e||!W||!H)return 0;
   e.style.whiteSpace=oneLine?'nowrap':'';
-  function ok(f){e.style.fontSize=f+'px';return e.offsetHeight<=H&&e.scrollWidth<=W}
-  if(ok(hi))return;
-  for(i=0;i<9;i++){m=(lo+hi)/2;if(ok(m))lo=m;else hi=m}
-  ok(lo);
+  function ok(x){f=x;e.style.fontSize=x+'px';return e.offsetHeight<=H&&e.scrollWidth<=W}
+  for(i=0;i<sizes.length;i++)if(ok(sizes[i]*u))return f;
+  while(f>5&&!ok(f*.95));
+  return f;
 }
 function put(b,text){b.innerHTML='';b.appendChild(el('span','',text))}
 function fitAll(){
-  fit($('pos'),52,true);fit($('move'),8.4,true);fit($('title'),20);fit($('artist'),8.2,true);
-  ['last','next'].forEach(function(i){var t=$(i).querySelector('.t');fit(t.firstChild,innerHeight>innerWidth?8:6.6);if(t.lastChild!==t.firstChild)fit(t.lastChild,innerHeight>innerWidth*1.42?5.6:4.6,true)});
+  var tall=innerHeight>innerWidth,phone=tall&&innerWidth<=600;
+  fit($('pos'),tall?[27,25,23]:[29],true);fit($('move'),[phone?6:5],true);
+  fit($('title'),tall?[11,9.5,8,7]:[10,8.4,7,6]);fit($('artist'),[phone?6.4:5.6],true);
+  // Last and next share one size, so they read as a pair.
+  [['.n',phone?5.2:tall?5:4.6],['.a',phone?4.4:tall?4:3.6]].forEach(function(x){
+    var b=document.querySelectorAll('.side '+x[0]),m=1e9,i;
+    for(i=0;i<b.length;i++){
+      b[i].style.height='';
+      var u=Math.min(innerWidth,innerHeight)/100,f=fit(b[i],[x[1],x[1]*.9,x[1]*.8],true);
+      if(tall&&x[0]==='.n'&&f<x[1]*.79*u)f=fit(b[i],[x[1]*.78]); // a long name takes two lines instead
+      m=Math.min(m,f||1e9);
+    }
+    for(i=0;i<b.length;i++){b[i].firstChild.style.fontSize=m+'px';b[i].style.height=b[i].firstChild.offsetHeight+'px'} // so the pair of lines is centred
+  });
 }
 function side(id,label,s,none){
   var b=$(id),t=el('div','t'),n=el('div','n fit'),a;b.innerHTML='';
