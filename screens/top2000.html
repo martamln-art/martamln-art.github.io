@@ -19,19 +19,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:#16090b;color:#fff;fon
 #state{position:absolute;left:0;bottom:0;width:100%;text-align:center;font-size:5vmin;font-weight:600;line-height:1.1;background:#d00027;padding:1vmin;z-index:1}
 .fit{overflow:hidden;display:flex;align-items:center;min-width:0;min-height:0}
 .fit span{display:block;max-width:100%}
-#pos{flex:1;margin-left:4vmin;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:.8}
+#rank{flex:1;min-width:0;margin-left:4vmin;display:flex;flex-direction:column}
+#move{flex:none;height:9vmin;font-weight:600;line-height:1}#move.up{color:#7fe3a1}#move.down{color:#ff9d94}#move.new{color:#ffd95e}
+#pos{flex:1;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:.8}
 #title{flex:1;margin-top:1.5vmin;font-weight:600;line-height:1.04}
 #artist{flex:none;height:9.5vmin;line-height:1.15}
 #bar{flex:none;height:1vmin;border-radius:1vmin;background:rgba(255,255,255,.25);margin:1.2vmin 0 2vmin;overflow:hidden}
 #bar i{display:block;height:100%;width:100%;background:#fff;transform-origin:0 0;transform:scaleX(0)}
-.side{flex:none;height:14vmin;display:flex;background:rgba(0,0,0,.4);border-radius:1.4vmin;padding:1vmin;margin-top:1.2vmin}
+.side{flex:none;height:14vmin;display:flex;background:rgba(0,0,0,.4);border-radius:1.4vmin;padding:1vmin;margin-top:1.2vmin;overflow:hidden}
+/* Player symbols for the previous and the next song */
+.tab{flex:none;width:12vmin;margin:-1vmin 2vmin -1vmin -1vmin;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16)}
+#next .tab{background:#d00027}.tab svg{width:8vmin;height:8vmin;fill:#fff}
 .side .art{width:12vmin;height:12vmin;border-radius:.8vmin;margin-right:2vmin}
 .side .t{flex:1;min-width:0;display:flex;flex-direction:column}
 .side .n{flex:1;font-weight:600;line-height:1.04}
 .side .a{flex:none;height:5vmin;line-height:1.1}
 @media(orientation:portrait){
  #top{height:37vw}#cover{width:37vw;height:37vw}#artist{height:10vw}
- .side{height:17vw}.side .art{width:15vw;height:15vw}.side .a{height:5.6vw}
+ #move{height:10vw}.side{height:17vw}.side .art{width:15vw;height:15vw}.side .a{height:5.6vw}
 }
 @media(orientation:portrait) and (max-aspect-ratio:7/10){
  .side{height:23vw;padding:1.4vw}.side .art{width:20.2vw;height:20.2vw}.side .a{height:7vw}#artist{height:12vw}
@@ -39,7 +44,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#16090b;color:#fff;fon
 </style></head><body>
 <img id="bg" alt=""><div id="shade"></div>
 <div id="app">
-<div id="top"><div class="art" id="cover"></div><div id="pos" class="fit"></div></div>
+<div id="top"><div class="art" id="cover"></div><div id="rank"><div id="pos" class="fit"></div><div id="move" class="fit"></div></div></div>
 <div id="title" class="fit"></div><div id="artist" class="fit"></div><div id="bar"><i id="fill"></i></div>
 <div class="side" id="last"></div><div class="side" id="next"></div>
 </div>
@@ -64,14 +69,16 @@ function fit(b,max,oneLine){
 }
 function put(b,text){b.innerHTML='';b.appendChild(el('span','',text))}
 function fitAll(){
-  fit($('pos'),52,true);fit($('title'),20);fit($('artist'),8.2,true);
+  fit($('pos'),52,true);fit($('move'),8.4,true);fit($('title'),20);fit($('artist'),8.2,true);
   ['last','next'].forEach(function(i){var t=$(i).querySelector('.t');fit(t.firstChild,innerHeight>innerWidth?8:6.6);if(t.lastChild!==t.firstChild)fit(t.lastChild,innerHeight>innerWidth*1.42?5.6:4.6,true)});
 }
 function side(id,label,s,none){
   var b=$(id),t=el('div','t'),n=el('div','n fit'),a;b.innerHTML='';
+  a=el('div','tab');a.setAttribute('role','img');a.setAttribute('aria-label',label);
+  a.innerHTML='<svg viewBox="0 0 24 24"'+(id==='last'?' style="transform:scaleX(-1)"':'')+'><path d="M2 4l9 8-9 8zM11 4l9 8-9 8zM20 4h2.6v16H20z"/></svg>';b.appendChild(a);
   if(s){a=el('div','art');art(a,s);b.appendChild(a)}
   put(n,s?s.title:none);t.appendChild(n);
-  if(s){a=el('div','a fit');put(a,label+': '+s.artist);t.appendChild(a)}
+  if(s){a=el('div','a fit');put(a,s.artist);t.appendChild(a)}
   b.appendChild(t);
 }
 function draw(){
@@ -79,7 +86,9 @@ function draw(){
   var s=song(cur.n);if(!s||drawn===String(cur.n))return;drawn=String(cur.n);
   art($('cover'),s);var st=el('div');st.id='state';$('cover').appendChild(st);
   $('bg').style.display=s.cover?'':'none';if(s.cover)$('bg').src=s.cover;
-  put($('pos'),s.n);put($('title'),s.title);put($('artist'),s.artist);
+  put($('pos'),s.n);var d=s.prev-s.n;$('move').className='fit '+(!s.prev?'new':d>0?'up':d<0?'down':'');
+  put($('move'),!s.prev?'(new)':'('+(d>0?'+':d<0?'\u2212':'')+Math.abs(d)+')');
+  put($('title'),s.title);put($('artist'),s.artist);
   side('last','Last',song(s.n+1),'This is where the list starts');
   side('next','Next',song(s.n-1),'That was the number one');
   fitAll();
