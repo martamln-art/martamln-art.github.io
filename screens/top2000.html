@@ -53,7 +53,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#16090b;color:#fff;fon
 <script src="top2000-list.js"></script>
 <script>
 var API='https://www.nporadio2.nl/api/tracks',$=function(i){return document.getElementById(i)};
-var cur=null,live=null,drawn='';
+// The radio in the living room runs behind NPO's data, so everything is shown this many ms later.
+var DELAY=60000;
+var cur=null,live=null,feed=[],drawn='';
+function clock(){return Date.now()-DELAY}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function song(n){var r=LIST[n-1];return r&&{n:n,title:r[0].replace(/\s*\(Albumversie\)/i,''),artist:r[1],cover:r[2],prev:r[3],at:r[4]*1000}}
 function art(box,s){box.innerHTML='';box.appendChild(el('span','',s.n));if(s.cover){var i=new Image();i.onerror=function(){i.remove()};i.src=s.cover;box.appendChild(i)}}
@@ -111,26 +114,31 @@ function draw(){
 // The song by NPO's published times. late: how many ms the broadcast runs behind them.
 function planned(t,late){var n=0;for(var i=LIST.length;i>=1;i--){if(LIST[i-1][4]*1000+late<=t)n=i;else break}
   if(!n)n=2000;var s=song(n),x=song(n-1),a=s.at+late;return{n:n,from:a,to:Math.min(x?x.at+late:a+355000,a+360000),guess:true}}
-// The feed can freeze and keep naming an old song. So once the next song should have been on for 2 minutes, go on by
+// The feed can freeze and keep naming an old song. So once the next song is overdue (2 minutes with the delay), go on by
 // the published times, shifted by the last known delay (within that clock hour only: the news sets it right again).
 function choose(t){
   if(!live)return planned(t,0);
+  if(feed[0]&&feed[0].from>live.from)return live; // the feed already has the next song: just wait for it
   var next=song(live.n-1),late=live.from-song(live.n).at;
   if(Math.abs(late)>600000)late=0;
-  if(!next||t<next.at+Math.max(late,0)+120000)return live;
+  if(!next||t<next.at+Math.max(late,0)+Math.max(0,120000-DELAY))return live;
   var g=planned(t,Math.floor(t/3600000)===Math.floor(live.from/3600000)?late:0);
   return g.n<live.n?g:live;
 }
-function update(){cur=choose(Date.now());draw();tick()}
+// The newest song in the feed that has started by the delayed clock.
+function heard(t){for(var i=0;i<feed.length;i++)if(feed[i].from<=t)return feed[i];return feed[feed.length-1]||null}
+function update(){var t=clock();live=heard(t);cur=choose(t);draw();tick()}
 function poll(){
   fetch(API,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    var f=[];
     for(var i=0;i<j.data.length;i++){var t=j.data[i],m=/^#(\d+)\s*:/.exec(t.title);
-      if(m&&LIST[m[1]-1]){live={n:+m[1],from:time(t.startdatetime),to:time(t.enddatetime)};break}}
+      if(m&&LIST[m[1]-1])f.push({n:+m[1],from:time(t.startdatetime),to:time(t.enddatetime)})}
+    if(f.length)feed=f;
     update();
   }).catch(update);
 }
 function tick(){
-  var d=new Date();
+  var d=clock();
   if(!cur)return;
   var p=cur.to>cur.from?(d-cur.from)/(cur.to-cur.from):0;
   $('fill').style.transform='scaleX('+Math.max(0,Math.min(1,p))+')';
@@ -138,5 +146,5 @@ function tick(){
   if($('state')){$('state').textContent=w;$('state').style.display=w?'':'none'}
 }
 addEventListener('resize',function(){if(cur)fitAll()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(cur)fitAll()});
-poll();setInterval(poll,10000);tick();setInterval(tick,1000);
+poll();setInterval(poll,10000);setInterval(update,1000);
 </script></body></html>
